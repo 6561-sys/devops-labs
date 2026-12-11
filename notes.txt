@@ -1,1 +1,2 @@
 Week 1 Day 1: Linux Lab Ready!
+Week 1 Day 2: Git branching mastered!
