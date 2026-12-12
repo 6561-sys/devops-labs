@@ -1,0 +1,21 @@
+name: DevOps CI Pipeline
+on:
+  push:
+    branches: [ "main" ]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+      - name: Build Custom Nginx Docker Image
+        run: docker build -t jaisudhan-web:ci ./my-docker-app
+      - name: Start FastAPI + Redis with Docker Compose
+        run: docker compose -f ./compose-app/docker-compose.yml up -d --build
+      - name: Wait and Test Live API Endpoint
+        run: |
+          sleep 5
+          curl -f http://localhost:8000
+      - name: Tear Down Containers
+        if: always()
+        run: docker compose -f ./compose-app/docker-compose.yml down
