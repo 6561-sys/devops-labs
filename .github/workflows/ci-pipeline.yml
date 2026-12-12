@@ -3,6 +3,7 @@ name: DevOps CI/CD Pipeline
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build-and-test:
@@ -27,6 +28,7 @@ jobs:
         run: docker compose -f ./compose-app/docker-compose.yml down
 
   deploy-to-aws-ec2:
+    if: github.event_name == 'workflow_dispatch'
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
@@ -38,7 +40,7 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             rm -rf ~/devops-labs
-            git clone https://github.com/6561-sys/devops-labs.git
+            git clone https://github.com
             cd ~/devops-labs/my-docker-app
             sudo docker rm -f prod-web || true
             sudo docker build -t jaisudhan-prod:latest .
