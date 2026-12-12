@@ -1,4 +1,4 @@
-name: DevOps CI Pipeline
+name: DevOps CI/CD Pipeline
 on:
   push:
     branches: [ "main" ]
@@ -16,6 +16,23 @@ jobs:
         run: |
           sleep 5
           curl -f http://localhost:8000
-      - name: Tear Down Containers
+      - name: Tear Down Test Containers
         if: always()
         run: docker compose -f ./compose-app/docker-compose.yml down
+  deploy-to-aws-ec2:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Docker App to AWS EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            rm -rf ~/devops-labs
+            git clone https://github.com
+            cd ~/devops-labs/my-docker-app
+            sudo docker rm -f prod-web || true
+            sudo docker build -t jaisudhan-prod:latest .
+            sudo docker run -d --name prod-web -p 80:80 jaisudhan-prod:latest
