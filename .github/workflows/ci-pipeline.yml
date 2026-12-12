@@ -1,24 +1,31 @@
 name: DevOps CI/CD Pipeline
+
 on:
   push:
     branches: [ "main" ]
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4
+
       - name: Build Custom Nginx Docker Image
         run: docker build -t jaisudhan-web:ci ./my-docker-app
+
       - name: Start FastAPI + Redis with Docker Compose
         run: docker compose -f ./compose-app/docker-compose.yml up -d --build
+
       - name: Wait and Test Live API Endpoint
         run: |
           sleep 5
           curl -f http://localhost:8000
+
       - name: Tear Down Test Containers
         if: always()
         run: docker compose -f ./compose-app/docker-compose.yml down
+
   deploy-to-aws-ec2:
     needs: build-and-test
     runs-on: ubuntu-latest
@@ -31,7 +38,7 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             rm -rf ~/devops-labs
-            git clone https://github.com
+            git clone https://github.com/6561-sys/devops-labs.git
             cd ~/devops-labs/my-docker-app
             sudo docker rm -f prod-web || true
             sudo docker build -t jaisudhan-prod:latest .
